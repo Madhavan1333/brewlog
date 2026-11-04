@@ -14,3 +14,28 @@ Brewlog started as a fork of [Microblog](https://github.com/miguelgrinberg/micro
 ## Who to ask
 
 Questions about the codebase go to the Platform team lead, Priya Nair.
+
+## Getting started
+
+### In GitHub Codespaces (recommended)
+
+1. On the repository page, click **Code**, then **Codespaces**, then **Create codespace on main**.
+2. Wait for setup to finish. It installs the requirements and creates the database for you.
+3. In the terminal, run `flask run` and open the forwarded port 5000.
+
+### On your own machine
+
+```bash
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+flask run
+```
+
+Then open http://localhost:5000 and register an account.
+
+## Running the tests
+
+```bash
+python -m unittest tests
+```
