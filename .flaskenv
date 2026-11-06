@@ -1,2 +1,2 @@
-FLASK_APP=microblog.py
+FLASK_APP=brewlog.py
 FLASK_DEBUG=1
