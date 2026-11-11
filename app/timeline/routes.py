@@ -10,6 +10,7 @@ from app.timeline.forms import EditProfileForm, EmptyForm, PostForm, SearchForm,
     MessageForm
 from app.models import User, Post, Message, Notification
 from app.translate import translate
+from app.tags import extract_tags, get_or_create_tags
 from app.timeline import bp
 
 
@@ -34,6 +35,7 @@ def index():
             language = ''
         post = Post(body=form.post.data, author=current_user,
                     language=language)
+        post.tags = get_or_create_tags(extract_tags(form.post.data))
         db.session.add(post)
         db.session.commit()
         flash(_('Your post is now live!'))
