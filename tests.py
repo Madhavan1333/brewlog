@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 import unittest
 from app import create_app, db
 from app.models import User, Post
+from app.tags import extract_tags
 from config import Config
 
 
@@ -100,6 +101,18 @@ class UserModelCase(unittest.TestCase):
         self.assertEqual(f2, [p2, p3])
         self.assertEqual(f3, [p3, p4])
         self.assertEqual(f4, [p4])
+
+
+class TagCase(unittest.TestCase):
+    def test_extract_tags(self):
+        self.assertEqual(extract_tags('Standup moved to 10am #standup #ops'),
+                         ['ops', 'standup'])
+
+    def test_extract_tags_ignores_repeats(self):
+        self.assertEqual(extract_tags('#kopi #kopi #kopi'), ['kopi'])
+
+    def test_no_tags(self):
+        self.assertEqual(extract_tags('No tags here'), [])
 
 
 if __name__ == '__main__':

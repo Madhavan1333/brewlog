@@ -284,6 +284,16 @@ def load_user(id):
     return db.session.get(User, int(id))
 
 
+post_tags = sa.Table(
+    'post_tags',
+    db.metadata,
+    sa.Column('post_id', sa.Integer, sa.ForeignKey('post.id'),
+              primary_key=True),
+    sa.Column('tag_id', sa.Integer, sa.ForeignKey('tag.id'),
+              primary_key=True)
+)
+
+
 class Post(SearchableMixin, db.Model):
     __searchable__ = ['body']
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
@@ -295,9 +305,23 @@ class Post(SearchableMixin, db.Model):
     language: so.Mapped[Optional[str]] = so.mapped_column(sa.String(5))
 
     author: so.Mapped[User] = so.relationship(back_populates='posts')
+    tags: so.Mapped[list['Tag']] = so.relationship(
+        secondary=post_tags, back_populates='posts')
 
     def __repr__(self):
         return '<Post {}>'.format(self.body)
+
+
+class Tag(db.Model):
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    name: so.Mapped[str] = so.mapped_column(sa.String(50), index=True,
+                                            unique=True)
+
+    posts: so.WriteOnlyMapped['Post'] = so.relationship(
+        secondary=post_tags, back_populates='tags')
+
+    def __repr__(self):
+        return '<Tag #{}>'.format(self.name)
 
 
 class Message(db.Model):

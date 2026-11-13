@@ -8,8 +8,9 @@ from langdetect import detect, LangDetectException
 from app import db
 from app.timeline.forms import EditProfileForm, EmptyForm, PostForm, SearchForm, \
     MessageForm
-from app.models import User, Post, Message, Notification
+from app.models import User, Post, Message, Notification, Tag
 from app.translate import translate
+from app.tags import extract_tags, get_or_create_tags
 from app.timeline import bp
 
 
@@ -34,6 +35,7 @@ def index():
             language = ''
         post = Post(body=form.post.data, author=current_user,
                     language=language)
+        post.tags = get_or_create_tags(extract_tags(form.post.data))
         db.session.add(post)
         db.session.commit()
         flash(_('Your post is now live!'))
@@ -64,6 +66,24 @@ def explore():
     prev_url = url_for('timeline.explore', page=posts.prev_num) \
         if posts.has_prev else None
     return render_template('index.html', title=_('Explore'),
+                           posts=posts.items, next_url=next_url,
+                           prev_url=prev_url)
+
+
+@bp.route('/tag/<name>')
+@login_required
+def tag(name):
+    tag = db.first_or_404(sa.select(Tag).where(Tag.name == name))
+    page = request.args.get('page', 1, type=int)
+    query = tag.posts.select().order_by(Post.timestamp.desc())
+    posts = db.paginate(query, page=page,
+                        per_page=current_app.config['POSTS_PER_PAGE'],
+                        error_out=False)
+    next_url = url_for('timeline.index', page=posts.next_num) \
+        if posts.has_next else None
+    prev_url = url_for('timeline.index', page=posts.prev_num) \
+        if posts.has_prev else None
+    return render_template('tag.html', title='#' + tag.name, tag=tag,
                            posts=posts.items, next_url=next_url,
                            prev_url=prev_url)
 
