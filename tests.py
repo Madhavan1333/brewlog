@@ -111,6 +111,10 @@ class TagCase(unittest.TestCase):
     def test_extract_tags_ignores_repeats(self):
         self.assertEqual(extract_tags('#kopi #kopi #kopi'), ['kopi'])
 
+    def test_tags_are_case_insensitive(self):
+        self.assertEqual(extract_tags('#Standup notes, see #standup'),
+                         ['standup'])
+
     def test_no_tags(self):
         self.assertEqual(extract_tags('No tags here'), [])
 
