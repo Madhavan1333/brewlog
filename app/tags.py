@@ -7,8 +7,11 @@ TAG_PATTERN = re.compile(r'#(\S+)')
 
 
 def extract_tags(text):
-    """Return the hashtags in a post, without the # and without repeats."""
-    return sorted(set(TAG_PATTERN.findall(text)))
+    """Return the hashtags in a post, without the # and without repeats.
+
+    Tags are stored in lowercase, so #Standup and #standup are one tag.
+    """
+    return sorted({tag.lower() for tag in TAG_PATTERN.findall(text)})
 
 
 def get_or_create_tags(names):
