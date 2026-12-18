@@ -84,7 +84,7 @@ def tag(name):
     prev_url = url_for('timeline.index', page=posts.prev_num) \
         if posts.has_prev else None
     return render_template('tag.html', title='#' + tag.name, tag=tag,
-                           posts=posts.items, next_url=next_url,
+                           posts=posts.items, next_url=next_url, total = posts.total,
                            prev_url=prev_url)
 
 
